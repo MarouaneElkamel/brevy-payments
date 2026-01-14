@@ -1,0 +1,3 @@
+org.springframework.test.context.ContextCustomizerFactory = \
+    com.brevy.payments.config.SqlTestContainersSpringContextCustomizerFactory,com.brevy.payments.config.\
+    KafkaTestContainersSpringContextCustomizerFactory

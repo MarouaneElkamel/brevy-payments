@@ -1,0 +1,33 @@
+{
+  "generator-jhipster": {
+    "applicationType": "monolith",
+    "authenticationType": "jwt",
+    "baseName": "brevy-payments",
+    "buildTool": "maven",
+    "cacheProvider": "ehcache",
+    "clientFramework": "react",
+    "clientTestFrameworks": [],
+    "clientTheme": "none",
+    "creationTimestamp": 1768381381530,
+    "databaseType": "sql",
+    "devDatabaseType": "postgresql",
+    "enableHibernateCache": true,
+    "enableTranslation": false,
+    "entities": [],
+    "feignClient": null,
+    "jhipsterVersion": "9.0.0-beta.0",
+    "jwtSecretKey": "ZDcxMTdlZTNkOGI1YWQ2YTk1Mzg1NDg3Njg2NDQ0MWUxZWFjYzEwMjcyNWU3OWEwZWI2MTk5MDE5MThlODI1YzUxOGNiZjUyZGU3OGY0YTNhN2VkNWMzYTgxOWU2ZGI5Njk2Nzk0MTg1Y2VlN2RhMTdkNWM5MGVkZTJmMzQ5ZDE=",
+    "messageBroker": "kafka",
+    "microfrontend": null,
+    "microfrontends": [],
+    "nativeLanguage": "en",
+    "packageName": "com.brevy.payments",
+    "prodDatabaseType": "postgresql",
+    "reactive": false,
+    "serverPort": null,
+    "serviceDiscoveryType": null,
+    "syncUserWithIdp": null,
+    "testFrameworks": [],
+    "withAdminUi": true
+  }
+}
