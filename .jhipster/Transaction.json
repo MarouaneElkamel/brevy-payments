@@ -1,0 +1,85 @@
+{
+  "annotations": {
+    "changelogDate": "20260114093736"
+  },
+  "applications": ["*"],
+  "documentation": "Transaction entity now linked to specialized entities.",
+  "dto": "mapstruct",
+  "fields": [
+    {
+      "fieldName": "externalId",
+      "fieldType": "String",
+      "fieldValidateRules": ["required", "unique"]
+    },
+    {
+      "fieldName": "merchant",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "amount",
+      "fieldType": "BigDecimal"
+    },
+    {
+      "fieldName": "paymentMethod",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "status",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "failureReason",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "isRecurring",
+      "fieldType": "Boolean"
+    },
+    {
+      "fieldName": "createdAt",
+      "fieldType": "Instant"
+    }
+  ],
+  "jpaMetamodelFiltering": true,
+  "name": "Transaction",
+  "pagination": "pagination",
+  "relationships": [
+    {
+      "otherEntityName": "installmentPlan",
+      "otherEntityRelationshipName": "transaction",
+      "relationshipName": "installmentPlan",
+      "relationshipSide": "left",
+      "relationshipType": "one-to-one"
+    },
+    {
+      "otherEntityName": "shipping",
+      "otherEntityRelationshipName": "transaction",
+      "relationshipName": "shipping",
+      "relationshipSide": "left",
+      "relationshipType": "one-to-one"
+    },
+    {
+      "otherEntityName": "subscription",
+      "otherEntityRelationshipName": "transaction",
+      "relationshipName": "subscription",
+      "relationshipSide": "left",
+      "relationshipType": "one-to-one"
+    },
+    {
+      "otherEntityName": "customer",
+      "otherEntityRelationshipName": "transactions",
+      "relationshipName": "customer",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one"
+    },
+    {
+      "otherEntityName": "issue",
+      "otherEntityRelationshipName": "transaction",
+      "relationshipName": "issues",
+      "relationshipSide": "right",
+      "relationshipType": "one-to-many"
+    }
+  ],
+  "searchEngine": "no",
+  "service": "serviceImpl"
+}

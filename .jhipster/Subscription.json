@@ -1,0 +1,45 @@
+{
+  "annotations": {
+    "changelogDate": "20260114093738"
+  },
+  "applications": ["*"],
+  "documentation": "Refactored Subscription Entity.",
+  "dto": "mapstruct",
+  "fields": [
+    {
+      "fieldName": "externalId",
+      "fieldType": "String",
+      "fieldValidateRules": ["unique"]
+    },
+    {
+      "fieldName": "monthsActive",
+      "fieldType": "Integer"
+    },
+    {
+      "fieldName": "monthlyAmount",
+      "fieldType": "BigDecimal"
+    },
+    {
+      "fieldName": "nextBoxShipsDate",
+      "fieldType": "LocalDate"
+    },
+    {
+      "fieldName": "status",
+      "fieldType": "String"
+    }
+  ],
+  "jpaMetamodelFiltering": true,
+  "name": "Subscription",
+  "pagination": "pagination",
+  "relationships": [
+    {
+      "otherEntityName": "transaction",
+      "otherEntityRelationshipName": "subscription",
+      "relationshipName": "transaction",
+      "relationshipSide": "right",
+      "relationshipType": "one-to-one"
+    }
+  ],
+  "searchEngine": "no",
+  "service": "serviceImpl"
+}

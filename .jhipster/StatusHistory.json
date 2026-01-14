@@ -1,0 +1,40 @@
+{
+  "annotations": {
+    "changelogDate": "20260114093741"
+  },
+  "applications": ["*"],
+  "dto": "mapstruct",
+  "fields": [
+    {
+      "fieldName": "previousStatus",
+      "fieldType": "IssueStatus",
+      "fieldValues": "PENDING,PROCESSING,AUTO_RESOLVED,HUMAN_REVIEW_REQUIRED,ESCALATED,RESOLVED"
+    },
+    {
+      "fieldName": "newStatus",
+      "fieldType": "IssueStatus",
+      "fieldValues": "PENDING,PROCESSING,AUTO_RESOLVED,HUMAN_REVIEW_REQUIRED,ESCALATED,RESOLVED"
+    },
+    {
+      "fieldName": "changedAt",
+      "fieldType": "Instant"
+    },
+    {
+      "fieldName": "transitionNote",
+      "fieldType": "String"
+    }
+  ],
+  "name": "StatusHistory",
+  "pagination": "pagination",
+  "relationships": [
+    {
+      "otherEntityName": "issue",
+      "otherEntityRelationshipName": "statusHistory",
+      "relationshipName": "issue",
+      "relationshipSide": "right",
+      "relationshipType": "many-to-one"
+    }
+  ],
+  "searchEngine": "no",
+  "service": "serviceImpl"
+}

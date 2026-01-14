@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd
+                        http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd">
+
+    <!--
+        Added the entity StatusHistory.
+    -->
+    <changeSet id="20260114093741-1" author="jhipster">
+        <createTable tableName="status_history">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="previous_status" type="varchar(255)">
+                <constraints nullable="true" />
+            </column>
+            <column name="new_status" type="varchar(255)">
+                <constraints nullable="true" />
+            </column>
+            <column name="changed_at" type="${datetimeType}">
+                <constraints nullable="true" />
+            </column>
+            <column name="transition_note" type="varchar(255)">
+                <constraints nullable="true" />
+            </column>
+            <column name="issue_id" type="bigint">
+                <constraints nullable="true" />
+            </column>
+            <!-- jhipster-needle-liquibase-add-column - JHipster will add columns here -->
+        </createTable>
+        <dropDefaultValue tableName="status_history" columnName="changed_at" columnDataType="${datetimeType}"/>
+    </changeSet>
+
+
+</databaseChangeLog>

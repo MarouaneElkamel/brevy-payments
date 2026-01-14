@@ -1,0 +1,3 @@
+id;carrier;tracking_number;status;estimated_delivery;last_update;last_location
+1;UPS;1Z999AA10123456784;in_transit;2025-01-14;2025-01-12T09:00:00;Distribution Center, Chicago IL
+2;FedEx;794644790132;not_shipped;2025-01-15;;

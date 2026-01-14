@@ -1,0 +1,55 @@
+{
+  "annotations": {
+    "changelogDate": "20260114093742"
+  },
+  "applications": ["*"],
+  "dto": "mapstruct",
+  "fields": [
+    {
+      "fieldName": "decisionSource",
+      "fieldType": "DecisionSource",
+      "fieldValidateRules": ["required"],
+      "fieldValues": "AI,HUMAN"
+    },
+    {
+      "fieldName": "finalAction",
+      "fieldType": "TakenAction",
+      "fieldValidateRules": ["required"],
+      "fieldValues": "RETRY_PAYMENT,MODIFY_PLAN,REFUND,CANCEL_PLAN,REJECT_DISPUTE,NO_ACTION"
+    },
+    {
+      "fieldName": "originalAiRecommendation",
+      "fieldType": "RecommendationAction",
+      "fieldValues": "AUTO_RESOLVE,HUMAN_REVIEW,ESCALATE"
+    },
+    {
+      "fieldName": "originalAiConfidence",
+      "fieldType": "Double"
+    },
+    {
+      "fieldName": "reasoning",
+      "fieldType": "TextBlob"
+    },
+    {
+      "fieldName": "isHumanOverride",
+      "fieldType": "Boolean"
+    },
+    {
+      "fieldName": "decidedAt",
+      "fieldType": "Instant"
+    }
+  ],
+  "name": "Decision",
+  "pagination": "pagination",
+  "relationships": [
+    {
+      "otherEntityName": "issue",
+      "otherEntityRelationshipName": "decision",
+      "relationshipName": "issue",
+      "relationshipSide": "right",
+      "relationshipType": "one-to-one"
+    }
+  ],
+  "searchEngine": "no",
+  "service": "serviceImpl"
+}

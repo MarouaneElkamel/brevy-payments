@@ -1,0 +1,38 @@
+{
+  "annotations": {
+    "changelogDate": "20260114093740"
+  },
+  "applications": ["*"],
+  "dto": "mapstruct",
+  "fields": [
+    {
+      "fieldName": "totalInstallments",
+      "fieldType": "Integer"
+    },
+    {
+      "fieldName": "amountPerInstallment",
+      "fieldType": "BigDecimal"
+    },
+    {
+      "fieldName": "installmentsPaid",
+      "fieldType": "Integer"
+    },
+    {
+      "fieldName": "nextDueDate",
+      "fieldType": "LocalDate"
+    }
+  ],
+  "name": "InstallmentPlan",
+  "pagination": "pagination",
+  "relationships": [
+    {
+      "otherEntityName": "transaction",
+      "otherEntityRelationshipName": "installmentPlan",
+      "relationshipName": "transaction",
+      "relationshipSide": "right",
+      "relationshipType": "one-to-one"
+    }
+  ],
+  "searchEngine": "no",
+  "service": "serviceImpl"
+}

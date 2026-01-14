@@ -1,0 +1,5 @@
+id;external_id;email;name;account_created;lifetime_transactions;lifetime_spend;successful_payments;failed_payments;disputes_filed;disputes_won;current_installment_plans;risk_score;notes
+1;cust_042;alex.chen@email.com;Alex Chen;2023-08-15;12;1847.50;11;3;0;0;1;LOW;
+2;cust_108;jamie.rodriguez@email.com;Jamie Rodriguez;2024-01-20;4;580.00;3;1;1;0;2;MEDIUM;
+3;cust_217;morgan.patel@email.com;Morgan Patel;2024-06-01;2;312.00;2;0;0;0;0;LOW;
+4;cust_315;taylor.kim@email.com;Taylor Kim;2022-11-10;38;4205.00;36;2;0;0;0;LOW;Long-time customer, subscribed to monthly box for 14 months

@@ -1,0 +1,142 @@
+{
+  "annotations": {
+    "changelogDate": "20260114093739"
+  },
+  "applications": ["*"],
+  "documentation": "Core Issue entity.",
+  "dto": "mapstruct",
+  "fields": [
+    {
+      "fieldName": "externalId",
+      "fieldType": "String",
+      "fieldValidateRules": ["required", "unique"]
+    },
+    {
+      "fieldName": "type",
+      "fieldType": "IssueType",
+      "fieldValidateRules": ["required"],
+      "fieldValues": "DECLINE,MISSED_INSTALLMENT,DISPUTE,REFUND_REQUEST"
+    },
+    {
+      "fieldName": "status",
+      "fieldType": "IssueStatus",
+      "fieldValidateRules": ["required"],
+      "fieldValues": "PENDING,PROCESSING,AUTO_RESOLVED,HUMAN_REVIEW_REQUIRED,ESCALATED,RESOLVED"
+    },
+    {
+      "fieldName": "priority",
+      "fieldType": "Priority",
+      "fieldValidateRules": ["required"],
+      "fieldValues": "LOW,MEDIUM,HIGH,CRITICAL"
+    },
+    {
+      "fieldName": "amount",
+      "fieldType": "BigDecimal"
+    },
+    {
+      "fieldName": "merchant",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "errorCode",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "autoRetryCount",
+      "fieldType": "Integer"
+    },
+    {
+      "fieldName": "isRecurring",
+      "fieldType": "Boolean"
+    },
+    {
+      "fieldName": "installmentNumber",
+      "fieldType": "Integer"
+    },
+    {
+      "fieldName": "installmentsTotal",
+      "fieldType": "Integer"
+    },
+    {
+      "fieldName": "amountDue",
+      "fieldType": "BigDecimal"
+    },
+    {
+      "fieldName": "daysOverdue",
+      "fieldType": "Integer"
+    },
+    {
+      "fieldName": "reason",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "daysSincePurchase",
+      "fieldType": "Integer"
+    },
+    {
+      "fieldName": "isInstallmentPlan",
+      "fieldType": "Boolean"
+    },
+    {
+      "fieldName": "installmentsPaid",
+      "fieldType": "Integer"
+    },
+    {
+      "fieldName": "aiRecommendation",
+      "fieldType": "RecommendationAction",
+      "fieldValues": "AUTO_RESOLVE,HUMAN_REVIEW,ESCALATE"
+    },
+    {
+      "fieldName": "aiConfidence",
+      "fieldType": "Double"
+    },
+    {
+      "fieldName": "aiReasoning",
+      "fieldType": "TextBlob"
+    },
+    {
+      "fieldName": "createdAt",
+      "fieldType": "Instant",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "updatedAt",
+      "fieldType": "Instant"
+    }
+  ],
+  "jpaMetamodelFiltering": true,
+  "name": "Issue",
+  "pagination": "pagination",
+  "relationships": [
+    {
+      "otherEntityName": "decision",
+      "otherEntityRelationshipName": "issue",
+      "relationshipName": "decision",
+      "relationshipSide": "left",
+      "relationshipType": "one-to-one"
+    },
+    {
+      "otherEntityName": "statusHistory",
+      "otherEntityRelationshipName": "issue",
+      "relationshipName": "statusHistory",
+      "relationshipSide": "left",
+      "relationshipType": "one-to-many"
+    },
+    {
+      "otherEntityName": "customer",
+      "otherEntityRelationshipName": "issues",
+      "relationshipName": "customer",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one"
+    },
+    {
+      "otherEntityName": "transaction",
+      "otherEntityRelationshipName": "issues",
+      "relationshipName": "transaction",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one"
+    }
+  ],
+  "searchEngine": "no",
+  "service": "serviceImpl"
+}

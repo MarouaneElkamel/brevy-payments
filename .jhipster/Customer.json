@@ -1,0 +1,86 @@
+{
+  "annotations": {
+    "changelogDate": "20260114093735"
+  },
+  "applications": ["*"],
+  "documentation": "Customer entity.",
+  "dto": "mapstruct",
+  "fields": [
+    {
+      "fieldName": "externalId",
+      "fieldType": "String",
+      "fieldValidateRules": ["required", "unique"]
+    },
+    {
+      "fieldName": "email",
+      "fieldType": "String",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "name",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "accountCreated",
+      "fieldType": "LocalDate"
+    },
+    {
+      "fieldName": "lifetimeTransactions",
+      "fieldType": "Integer"
+    },
+    {
+      "fieldName": "lifetimeSpend",
+      "fieldType": "BigDecimal"
+    },
+    {
+      "fieldName": "successfulPayments",
+      "fieldType": "Integer"
+    },
+    {
+      "fieldName": "failedPayments",
+      "fieldType": "Integer"
+    },
+    {
+      "fieldName": "disputesFiled",
+      "fieldType": "Integer"
+    },
+    {
+      "fieldName": "disputesWon",
+      "fieldType": "Integer"
+    },
+    {
+      "fieldName": "currentInstallmentPlans",
+      "fieldType": "Integer"
+    },
+    {
+      "fieldName": "riskScore",
+      "fieldType": "RiskScore",
+      "fieldValues": "LOW,MEDIUM,HIGH"
+    },
+    {
+      "fieldName": "notes",
+      "fieldType": "TextBlob"
+    }
+  ],
+  "jpaMetamodelFiltering": true,
+  "name": "Customer",
+  "pagination": "pagination",
+  "relationships": [
+    {
+      "otherEntityName": "transaction",
+      "otherEntityRelationshipName": "customer",
+      "relationshipName": "transactions",
+      "relationshipSide": "right",
+      "relationshipType": "one-to-many"
+    },
+    {
+      "otherEntityName": "issue",
+      "otherEntityRelationshipName": "customer",
+      "relationshipName": "issues",
+      "relationshipSide": "right",
+      "relationshipType": "one-to-many"
+    }
+  ],
+  "searchEngine": "no",
+  "service": "serviceImpl"
+}

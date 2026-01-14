@@ -50,6 +50,18 @@ public class CacheConfiguration {
             createCache(cm, com.brevy.payments.domain.User.class.getName());
             createCache(cm, com.brevy.payments.domain.Authority.class.getName());
             createCache(cm, com.brevy.payments.domain.User.class.getName() + ".authorities");
+            createCache(cm, com.brevy.payments.domain.Customer.class.getName());
+            createCache(cm, com.brevy.payments.domain.Customer.class.getName() + ".transactions");
+            createCache(cm, com.brevy.payments.domain.Customer.class.getName() + ".issues");
+            createCache(cm, com.brevy.payments.domain.Transaction.class.getName());
+            createCache(cm, com.brevy.payments.domain.Transaction.class.getName() + ".issues");
+            createCache(cm, com.brevy.payments.domain.Shipping.class.getName());
+            createCache(cm, com.brevy.payments.domain.Subscription.class.getName());
+            createCache(cm, com.brevy.payments.domain.Issue.class.getName());
+            createCache(cm, com.brevy.payments.domain.Issue.class.getName() + ".statusHistories");
+            createCache(cm, com.brevy.payments.domain.InstallmentPlan.class.getName());
+            createCache(cm, com.brevy.payments.domain.StatusHistory.class.getName());
+            createCache(cm, com.brevy.payments.domain.Decision.class.getName());
             // jhipster-needle-ehcache-add-entry
         };
     }

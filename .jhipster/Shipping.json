@@ -1,0 +1,48 @@
+{
+  "annotations": {
+    "changelogDate": "20260114093737"
+  },
+  "applications": ["*"],
+  "documentation": "Refactored Shipping Entity.",
+  "dto": "mapstruct",
+  "fields": [
+    {
+      "fieldName": "carrier",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "trackingNumber",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "status",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "estimatedDelivery",
+      "fieldType": "LocalDate"
+    },
+    {
+      "fieldName": "lastUpdate",
+      "fieldType": "Instant"
+    },
+    {
+      "fieldName": "lastLocation",
+      "fieldType": "String"
+    }
+  ],
+  "jpaMetamodelFiltering": true,
+  "name": "Shipping",
+  "pagination": "pagination",
+  "relationships": [
+    {
+      "otherEntityName": "transaction",
+      "otherEntityRelationshipName": "shipping",
+      "relationshipName": "transaction",
+      "relationshipSide": "right",
+      "relationshipType": "one-to-one"
+    }
+  ],
+  "searchEngine": "no",
+  "service": "serviceImpl"
+}
