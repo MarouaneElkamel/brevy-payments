@@ -4,6 +4,7 @@ import com.brevy.payments.config.ApplicationProperties;
 import com.brevy.payments.config.CRLFLogConverter;
 import com.brevy.payments.mcp.CustomerMcpTools;
 import com.brevy.payments.mcp.DecisionMcpTools;
+import com.brevy.payments.mcp.IssueMcpTools;
 import com.brevy.payments.mcp.TransactionMcpTools;
 import jakarta.annotation.PostConstruct;
 import java.net.InetAddress;
@@ -90,6 +91,15 @@ public class BrevyPaymentsApp {
     public ToolCallbackProvider decisionTools(DecisionMcpTools decisionMcpTools) {
         LOG.info("Registering Decision MCP tools");
         return MethodToolCallbackProvider.builder().toolObjects(decisionMcpTools).build();
+    }
+
+    /**
+     * Register Issue MCP tools for the MCP server.
+     */
+    @Bean
+    public ToolCallbackProvider issueTools(IssueMcpTools issueMcpTools) {
+        LOG.info("Registering Issue MCP tools");
+        return MethodToolCallbackProvider.builder().toolObjects(issueMcpTools).build();
     }
 
     /**

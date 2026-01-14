@@ -11,6 +11,7 @@ Your Brevy Payments application now has an MCP (Model Context Protocol) server t
 The MCP server now uses **Streamable HTTP** with a single endpoint:
 
 - **MCP Endpoint (POST/GET)**:
+
   ```
   http://localhost:8080/api/mcp
   ```
@@ -58,10 +59,22 @@ The MCP server now uses **Streamable HTTP** with a single endpoint:
 2. **listTransactions** - List transactions with pagination
 3. **getTransactionStats** - Get transaction statistics
 
-### Decision Tools (2)
+### Issue Tools (6)
+
+1. **getIssueById** - Get issue details by ID with full context
+2. **listIssues** - List issues with pagination
+3. **updateIssue** - Update an existing issue (partial update with JSON)
+4. **updateIssueAiRecommendation** - Update AI recommendation fields for an issue
+5. **updateIssueStatus** - Update issue status
+6. **resolveIssue** - Mark an issue as RESOLVED (convenience method)
+
+### Decision Tools (5)
 
 1. **getDecisionById** - Get decision details by ID
 2. **listDecisions** - List decisions with pagination
+3. **createDecision** - Create a new payment decision
+4. **updateDecision** - Update an existing decision (partial update with JSON)
+5. **recordDecisionAction** - Record a final decision action with reasoning
 
 ## Quick Start
 
@@ -106,6 +119,9 @@ Ask Claude:
 - "List customers from brevy payments"
 - "Get customer statistics from brevy payments"
 - "Show me recent transactions from brevy payments"
+- "Show me all pending issues from brevy payments"
+- "Update issue 123 to set the status to RESOLVED"
+- "Create a decision to retry payment for issue 456"
 
 ## Troubleshooting
 
@@ -140,14 +156,119 @@ For production environments, consider:
 ## Files Created
 
 - `src/main/java/com/brevy/payments/config/McpSecurityConfiguration.java` - Security config
-- `src/main/java/com/brevy/payments/mcp/CustomerMcpTools.java` - Customer tools
-- `src/main/java/com/brevy/payments/mcp/TransactionMcpTools.java` - Transaction tools
-- `src/main/java/com/brevy/payments/mcp/DecisionMcpTools.java` - Decision tools
+- `src/main/java/com/brevy/payments/mcp/CustomerMcpTools.java` - Customer tools (read-only)
+- `src/main/java/com/brevy/payments/mcp/TransactionMcpTools.java` - Transaction tools (read-only)
+- `src/main/java/com/brevy/payments/mcp/IssueMcpTools.java` - Issue tools (read/write)
+- `src/main/java/com/brevy/payments/mcp/DecisionMcpTools.java` - Decision tools (read/write)
 
 ## Dependencies Added
 
 - `spring-ai-starter-mcp-server-streamable-http` - MCP server with Streamable HTTP transport
 - Spring AI BOM version 1.0.0
 - Spring Milestones and Snapshots repositories
+
+## Tool Usage Examples
+
+### Issue Management
+
+**Get an issue:**
+
+```
+Ask Claude: "Get me issue 123 from brevy payments"
+```
+
+**List all issues:**
+
+```
+Ask Claude: "Show me all issues from brevy payments"
+```
+
+**Update issue status (creates status history):**
+
+```
+Ask Claude: "Update issue 123 in brevy payments to mark it as RESOLVED with note 'Payment confirmed'"
+```
+
+**Update AI recommendation:**
+
+```
+Ask Claude: "For issue 456 in brevy payments, set AI recommendation to HUMAN_REVIEW with 0.85 confidence and reasoning 'Complex case requiring manual review'"
+```
+
+**Update multiple fields:**
+
+```
+Ask Claude: "Update issue 789 in brevy payments with status PROCESSING, priority HIGH, and autoRetryCount 3"
+```
+
+**Resolve an issue:**
+
+```
+Ask Claude: "Resolve issue 123 in brevy payments with reason 'Customer payment processed successfully'"
+```
+
+### Decision Management
+
+**Get a decision:**
+
+```
+Ask Claude: "Get me decision 100 from brevy payments"
+```
+
+**Create a new decision (linked to issue):**
+
+```
+Ask Claude: "Create a decision for issue 123 in brevy payments with AI source, action RETRY_PAYMENT, and reasoning 'Customer has good payment history'"
+```
+
+**Update a decision:**
+
+```
+Ask Claude: "Update decision 200 in brevy payments to set finalAction to REFUND and reasoning 'Customer complaint validated'"
+```
+
+**Record a decision action:**
+
+```
+Ask Claude: "For decision 300 in brevy payments, record a HUMAN decision to CANCEL_PLAN because 'Multiple failed payment attempts'"
+```
+
+### Field Values Reference
+
+**Issue Status:**
+
+- `PENDING` - Issue awaiting processing
+- `PROCESSING` - Currently being processed
+- `AUTO_RESOLVED` - Automatically resolved by system
+- `HUMAN_REVIEW_REQUIRED` - Needs manual review
+- `ESCALATED` - Escalated to higher level
+- `RESOLVED` - Issue resolved
+
+**Issue Priority:**
+
+- `LOW` - Low priority
+- `MEDIUM` - Medium priority
+- `HIGH` - High priority
+- `CRITICAL` - Critical priority
+
+**AI Recommendation:**
+
+- `AUTO_RESOLVE` - Automatically resolve
+- `HUMAN_REVIEW` - Requires human review
+- `ESCALATE` - Escalate to next level
+
+**Decision Source:**
+
+- `AI` - Decision made by AI
+- `HUMAN` - Decision made by human
+
+**Final Action:**
+
+- `RETRY_PAYMENT` - Retry the payment
+- `MODIFY_PLAN` - Modify the payment plan
+- `REFUND` - Issue a refund
+- `CANCEL_PLAN` - Cancel the plan
+- `REJECT_DISPUTE` - Reject the dispute
+- `NO_ACTION` - No action needed
 
 That's it! Your MCP server is ready to use. 🚀

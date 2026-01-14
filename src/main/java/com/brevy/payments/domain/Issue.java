@@ -92,7 +92,7 @@ public class Issue implements Serializable {
     @Column(name = "installments_paid")
     private Integer installmentsPaid;
 
-    @Enumerated(EnumType.STRING)
+    @Convert(converter = com.brevy.payments.domain.converter.RecommendationActionConverter.class)
     @Column(name = "ai_recommendation")
     private RecommendationAction aiRecommendation;
 

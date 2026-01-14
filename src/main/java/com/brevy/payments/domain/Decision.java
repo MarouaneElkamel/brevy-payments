@@ -40,7 +40,7 @@ public class Decision implements Serializable {
     @Column(name = "final_action", nullable = false)
     private TakenAction finalAction;
 
-    @Enumerated(EnumType.STRING)
+    @Convert(converter = com.brevy.payments.domain.converter.RecommendationActionConverter.class)
     @Column(name = "original_ai_recommendation")
     private RecommendationAction originalAiRecommendation;
 
