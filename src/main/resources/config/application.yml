@@ -97,7 +97,7 @@ spring:
     name: brevy-payments
   cloud:
     function:
-      definition: kafkaConsumer;kafkaProducer
+      definition: kafkaConsumer
     stream:
       kafka:
         binder:

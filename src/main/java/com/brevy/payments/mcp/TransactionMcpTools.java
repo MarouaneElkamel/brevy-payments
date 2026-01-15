@@ -42,7 +42,9 @@ public class TransactionMcpTools {
         log.debug("MCP: Getting transaction by ID: {}", transactionId);
         try {
             Optional<TransactionDTO> transaction = transactionService.findOne(transactionId);
-            return transaction.isPresent() ? objectMapper.writeValueAsString(transaction.get()) : "{\"error\":\"Transaction not found\"}";
+            return transaction.isPresent()
+                ? objectMapper.writeValueAsString(transaction.orElseThrow())
+                : "{\"error\":\"Transaction not found\"}";
         } catch (JsonProcessingException e) {
             log.error("Error serializing transaction", e);
             return "{\"error\":\"Processing error\"}";

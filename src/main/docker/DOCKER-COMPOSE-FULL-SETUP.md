@@ -6,6 +6,7 @@ This guide explains how to run Kafka, PostgreSQL, and the Brevy Payment Agent to
 
 The combined Docker Compose file includes:
 
+- **Backend App**: Spring Boot application running with `dev` profile
 - **Kafka**: Message broker for payment events
 - **PostgreSQL**: Database for the payment system
 - **Payment Agent**: AI-powered payment resolution agent
@@ -15,13 +16,12 @@ All services are connected via a shared Docker network (`brevy-network`) and can
 ## Prerequisites
 
 1. **Docker and Docker Compose** installed
-2. **Anthropic API Key** - Get from https://console.anthropic.com/
-3. **MCP Server URL** - Your MCP server endpoint
-4. **Build the Payment Agent** first:
-   ```bash
-   cd "Brevy Agent"
-   docker build -t brevy-payment-agent .
-   ```
+2. **Java 17** installed (for building the backend)
+3. **Maven** (./mvnw wrapper included)
+4. **Anthropic API Key** - Get from https://console.anthropic.com/
+5. **MCP Server URL** - Your MCP server endpoint
+
+Note: The `start-all.sh` script will automatically build both the backend and payment agent images.
 
 ## Setup Instructions
 
@@ -110,6 +110,17 @@ docker compose -f docker-compose-full.yml up -d --build payment-agent
 ```
 
 ## Service Details
+
+### Backend Application
+
+- **Container Name**: `brevy-app`
+- **Image**: `brevy-payments:latest`
+- **Internal Address**: `app:8080`
+- **External Address**: `http://localhost:8080`
+- **Profile**: `dev,api-docs`
+- **Healthcheck**: `/management/health` endpoint
+- **Startup Time**: ~30-60 seconds (includes Liquibase migrations)
+- **API Documentation**: `http://localhost:8080/admin/docs`
 
 ### Kafka
 

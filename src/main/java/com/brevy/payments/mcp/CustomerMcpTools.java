@@ -38,7 +38,7 @@ public class CustomerMcpTools {
         log.debug("MCP: Getting customer by ID: {}", customerId);
         try {
             Optional<CustomerDTO> customer = customerService.findOne(customerId);
-            return customer.isPresent() ? objectMapper.writeValueAsString(customer.get()) : "{\"error\":\"Customer not found\"}";
+            return customer.isPresent() ? objectMapper.writeValueAsString(customer.orElseThrow()) : "{\"error\":\"Customer not found\"}";
         } catch (JsonProcessingException e) {
             log.error("Error serializing customer", e);
             return "{\"error\":\"Processing error\"}";

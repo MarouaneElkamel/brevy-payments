@@ -38,7 +38,7 @@ public class DecisionMcpTools {
         log.debug("MCP: Getting decision by ID: {}", decisionId);
         try {
             Optional<DecisionDTO> decision = decisionService.findOne(decisionId);
-            return decision.isPresent() ? objectMapper.writeValueAsString(decision.get()) : "{\"error\":\"Decision not found\"}";
+            return decision.isPresent() ? objectMapper.writeValueAsString(decision.orElseThrow()) : "{\"error\":\"Decision not found\"}";
         } catch (JsonProcessingException e) {
             log.error("Error serializing decision", e);
             return "{\"error\":\"Processing error\"}";
@@ -86,12 +86,12 @@ public class DecisionMcpTools {
             }
 
             // Check if issue already has a decision
-            if (existingIssue.get().getDecision() != null) {
+            if (existingIssue.orElseThrow().getDecision() != null) {
                 return (
                     "{\"error\":\"Issue already has a decision\",\"issueId\":" +
                     issueId +
                     ",\"existingDecisionId\":" +
-                    existingIssue.get().getDecision().getId() +
+                    existingIssue.orElseThrow().getDecision().getId() +
                     "}"
                 );
             }
@@ -198,7 +198,7 @@ public class DecisionMcpTools {
             Optional<DecisionDTO> updated = decisionService.partialUpdate(updateData);
 
             if (updated.isPresent()) {
-                return objectMapper.writeValueAsString(updated.get());
+                return objectMapper.writeValueAsString(updated.orElseThrow());
             } else {
                 return "{\"error\":\"Failed to update decision\",\"decisionId\":" + decisionId + "}";
             }
@@ -257,7 +257,7 @@ public class DecisionMcpTools {
             Optional<DecisionDTO> updated = decisionService.partialUpdate(updateData);
 
             if (updated.isPresent()) {
-                return objectMapper.writeValueAsString(updated.get());
+                return objectMapper.writeValueAsString(updated.orElseThrow());
             } else {
                 return "{\"error\":\"Failed to update decision\",\"decisionId\":" + decisionId + "}";
             }

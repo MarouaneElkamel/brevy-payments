@@ -69,7 +69,7 @@ public class IssueMcpTools {
         log.debug("MCP: Getting issue by ID: {}", issueId);
         try {
             Optional<IssueDTO> issue = issueService.findOne(issueId);
-            return issue.isPresent() ? objectMapper.writeValueAsString(issue.get()) : "{\"error\":\"Issue not found\"}";
+            return issue.isPresent() ? objectMapper.writeValueAsString(issue.orElseThrow()) : "{\"error\":\"Issue not found\"}";
         } catch (JsonProcessingException e) {
             log.error("Error serializing issue", e);
             return "{\"error\":\"Processing error\"}";
@@ -124,7 +124,7 @@ public class IssueMcpTools {
             Optional<IssueDTO> updated = issueService.partialUpdate(updateData);
 
             if (updated.isPresent()) {
-                return objectMapper.writeValueAsString(updated.get());
+                return objectMapper.writeValueAsString(updated.orElseThrow());
             } else {
                 return "{\"error\":\"Failed to update issue\",\"issueId\":" + issueId + "}";
             }
@@ -178,7 +178,7 @@ public class IssueMcpTools {
             Optional<IssueDTO> updated = issueService.partialUpdate(updateData);
 
             if (updated.isPresent()) {
-                return objectMapper.writeValueAsString(updated.get());
+                return objectMapper.writeValueAsString(updated.orElseThrow());
             } else {
                 return "{\"error\":\"Failed to update issue\",\"issueId\":" + issueId + "}";
             }
@@ -207,7 +207,7 @@ public class IssueMcpTools {
                 return "{\"error\":\"Issue not found\",\"issueId\":" + issueId + "}";
             }
 
-            com.brevy.payments.domain.enumeration.IssueStatus previousStatus = existingIssue.get().getStatus();
+            com.brevy.payments.domain.enumeration.IssueStatus previousStatus = existingIssue.orElseThrow().getStatus();
 
             // Create partial update DTO
             IssueDTO updateData = new IssueDTO();
@@ -229,9 +229,9 @@ public class IssueMcpTools {
             if (updated.isPresent()) {
                 // Create status history if status actually changed
                 if (previousStatus != newStatus) {
-                    createStatusHistory(updated.get(), previousStatus, statusNote);
+                    createStatusHistory(updated.orElseThrow(), previousStatus, statusNote);
                 }
-                return objectMapper.writeValueAsString(updated.get());
+                return objectMapper.writeValueAsString(updated.orElseThrow());
             } else {
                 return "{\"error\":\"Failed to update issue\",\"issueId\":" + issueId + "}";
             }
@@ -259,7 +259,7 @@ public class IssueMcpTools {
                 return "{\"error\":\"Issue not found\",\"issueId\":" + issueId + "}";
             }
 
-            com.brevy.payments.domain.enumeration.IssueStatus previousStatus = existingIssue.get().getStatus();
+            com.brevy.payments.domain.enumeration.IssueStatus previousStatus = existingIssue.orElseThrow().getStatus();
 
             // Create partial update DTO
             IssueDTO updateData = new IssueDTO();
@@ -281,9 +281,9 @@ public class IssueMcpTools {
                     String historyNote =
                         "Issue resolved via MCP" +
                         (resolutionReason != null && !resolutionReason.trim().isEmpty() ? ": " + resolutionReason : "");
-                    createStatusHistory(updated.get(), previousStatus, historyNote);
+                    createStatusHistory(updated.orElseThrow(), previousStatus, historyNote);
                 }
-                return objectMapper.writeValueAsString(updated.get());
+                return objectMapper.writeValueAsString(updated.orElseThrow());
             } else {
                 return "{\"error\":\"Failed to resolve issue\",\"issueId\":" + issueId + "}";
             }

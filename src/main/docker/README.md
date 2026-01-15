@@ -19,10 +19,10 @@ This directory contains Docker Compose configurations for the Brevy Payments sys
 
 ### Compose Files
 
-- **`docker-compose-full.yml`** - Combined configuration for all services (Kafka + PostgreSQL + Payment Agent)
+- **`docker-compose-full.yml`** - Combined configuration for all services (Backend + Kafka + PostgreSQL + Payment Agent)
 - **`kafka.yml`** - Kafka only
 - **`postgresql.yml`** - PostgreSQL only
-- **`app.yml`** - Main application
+- **`app.yml`** - Main application (production profile)
 - **`services.yml`** - All services combined
 - **`monitoring.yml`** - Monitoring stack (Prometheus + Grafana)
 - **`sonar.yml`** - SonarQube for code quality
@@ -32,12 +32,15 @@ This directory contains Docker Compose configurations for the Brevy Payments sys
 - **`start-all.sh`** - Start all services with proper wait logic
 - **`stop-all.sh`** - Stop all services (use `--volumes` to delete data)
 - **`logs.sh`** - View logs for all or specific services
+- **`rebuild-backend.sh`** - Rebuild and restart only the backend application
 - **`wait-for-kafka.sh`** - Wait for Kafka to be ready (used by start-all.sh)
 
 ### Documentation
 
 - **`DOCKER-COMPOSE-FULL-SETUP.md`** - Complete setup guide
+- **`BACKEND-DOCKER-GUIDE.md`** - Backend application Docker guide
 - **`KAFKA-HEALTHCHECK-FIX.md`** - Explanation of the Kafka healthcheck solution
+- **`CHANGES.md`** - Summary of all changes
 
 ## Common Tasks
 
@@ -50,10 +53,11 @@ This directory contains Docker Compose configurations for the Brevy Payments sys
 This will:
 
 1. Check for required environment variables
-2. Build the Payment Agent image if needed
-3. Start all services (Kafka, PostgreSQL, Payment Agent)
-4. Wait for services to be ready
-5. Display service status
+2. Build the Backend Application image (using Jib)
+3. Build the Payment Agent image if needed
+4. Start all services (Backend, Kafka, PostgreSQL, Payment Agent)
+5. Wait for services to be ready
+6. Display service status
 
 ### View Logs
 
@@ -83,10 +87,18 @@ This will:
 docker compose -f docker-compose-full.yml restart payment-agent
 ```
 
-### Rebuild and Restart
+### Rebuild Services
 
 ```bash
+# Rebuild backend only
+./rebuild-backend.sh
+
+# Rebuild payment agent only
 docker compose -f docker-compose-full.yml up -d --build payment-agent
+
+# Rebuild everything
+./stop-all.sh
+./start-all.sh
 ```
 
 ## Environment Variables
@@ -111,6 +123,10 @@ PAYMENT_AGENT_KAFKA_GROUP_ID=payment-resolution-agent-group
 
 When running locally:
 
+- **Backend Application**: `http://localhost:8080`
+  - API Documentation: `http://localhost:8080/admin/docs`
+  - Health Check: `http://localhost:8080/management/health`
+  - Metrics: `http://localhost:8080/management/prometheus`
 - **Kafka**: `localhost:9092`
 - **PostgreSQL**: `localhost:5432`
   - User: `brevy-payments`
@@ -197,19 +213,29 @@ brew services stop postgresql
 ## Architecture
 
 ```
-┌─────────────────────┐
-│  Payment Agent      │
-│  (AI Resolution)    │
-└──────┬──────────────┘
-       │
-       │ brevy-network
-       │
-   ┌───┴────────┬──────────┐
-   │            │          │
-┌──┴───┐   ┌───┴───┐   ┌──┴────────┐
-│Kafka │   │PostgreSQL │   │Host    │
-│:9092 │   │:5432   │   │Machine  │
-└──────┘   └────────┘   └───────────┘
+                    brevy-network
+    ┌──────────────────────────────────────────┐
+    │                                          │
+    │  ┌─────────────────┐  ┌──────────────┐ │
+    │  │  Backend App    │  │ Payment Agent│ │
+    │  │  (Spring Boot)  │  │ (AI Agent)   │ │
+    │  │  :8080          │  │              │ │
+    │  └────┬────────────┘  └──────┬───────┘ │
+    │       │                      │         │
+    │       │  ┌───────────────────┘         │
+    │       │  │                             │
+    │    ┌──┴──┴───┐      ┌──────────┐      │
+    │    │  Kafka  │      │PostgreSQL│      │
+    │    │  :9092  │      │  :5432   │      │
+    │    └─────────┘      └──────────┘      │
+    │                                        │
+    └────────────────────────────────────────┘
+                    │
+              ┌─────┴─────┐
+              │   Host    │
+              │  Machine  │
+              │localhost  │
+              └───────────┘
 ```
 
 ## Important Notes

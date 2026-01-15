@@ -29,7 +29,15 @@ if [ ! -f .env ]; then
     fi
 fi
 
+# Build Backend Application image
+echo "📦 Building Backend Application image..."
+cd ../../..
+echo "   Running: ./mvnw -ntp -DskipTests -Dmodernizer.skip=true package jib:dockerBuild"
+./mvnw -ntp -DskipTests -Dmodernizer.skip=true package jib:dockerBuild
+cd "$SCRIPT_DIR"
+
 # Check if Payment Agent image needs to be built
+echo ""
 echo "📦 Checking Payment Agent image..."
 cd "../../../Brevy Agent"
 if ! docker images | grep -q brevy-payment-agent; then
@@ -62,6 +70,23 @@ done
 # Wait for Kafka using our custom script
 ./wait-for-kafka.sh 60
 
+# Wait for Backend App
+echo ""
+echo "🚀 Waiting for Backend Application..."
+timeout=120
+elapsed=0
+while [ $elapsed -lt $timeout ]; do
+    if docker compose -f docker-compose-full.yml ps app | grep -q "healthy"; then
+        echo "✅ Backend Application is ready!"
+        break
+    fi
+    if [ $((elapsed % 10)) -eq 0 ]; then
+        echo "   Still waiting... (${elapsed}s elapsed)"
+    fi
+    sleep 2
+    elapsed=$((elapsed + 2))
+done
+
 echo ""
 echo "📊 Service Status:"
 docker compose -f docker-compose-full.yml ps
@@ -75,6 +100,9 @@ echo "  Stop services:    docker compose -f docker-compose-full.yml down"
 echo "  Restart service:  docker compose -f docker-compose-full.yml restart payment-agent"
 echo ""
 echo "🌐 Service URLs:"
-echo "  Kafka:       localhost:9092"
-echo "  PostgreSQL:  localhost:5432"
+echo "  Backend App:  http://localhost:8080"
+echo "  API Docs:     http://localhost:8080/admin/docs"
+echo "  Health:       http://localhost:8080/management/health"
+echo "  Kafka:        localhost:9092"
+echo "  PostgreSQL:   localhost:5432"
 echo ""

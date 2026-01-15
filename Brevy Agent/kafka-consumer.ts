@@ -134,10 +134,22 @@ export class PaymentIssueConsumer {
     this.isRunning = true;
 
     await this.consumer.run({
-      autoCommit: true,
-      autoCommitInterval: 5000,
+      autoCommit: false, // Manual commit to ensure skipped messages are committed
       eachMessage: async (payload: EachMessagePayload) => {
-        await this.handleMessage(payload);
+        try {
+          await this.handleMessage(payload);
+        } finally {
+          // Always commit offset, even if message was skipped or failed
+          // This prevents re-reading the same invalid messages
+          await payload.heartbeat();
+          if (this.consumer) {
+            await this.consumer.commitOffsets([{
+              topic: payload.topic,
+              partition: payload.partition,
+              offset: (BigInt(payload.message.offset) + BigInt(1)).toString()
+            }]);
+          }
+        }
       },
     });
 
@@ -277,7 +289,24 @@ export class PaymentIssueConsumer {
         return;
       }
 
-      const issueMessage: PaymentIssueMessage = JSON.parse(messageValue);
+      // Try to parse as JSON
+      let issueMessage: PaymentIssueMessage;
+      try {
+        issueMessage = JSON.parse(messageValue);
+      } catch (parseError) {
+        console.log('⚠️  SKIPPED - Not a valid JSON message');
+        console.log(`   Raw message: ${messageValue.substring(0, 100)}${messageValue.length > 100 ? '...' : ''}`);
+        console.log('─'.repeat(80) + '\n');
+        return;
+      }
+
+      // Validate message structure
+      if (!issueMessage.issueId || !issueMessage.eventType) {
+        console.log('⚠️  SKIPPED - Missing required fields (issueId or eventType)');
+        console.log(`   Message: ${JSON.stringify(issueMessage).substring(0, 200)}`);
+        console.log('─'.repeat(80) + '\n');
+        return;
+      }
 
       console.log('📨 Message Details:');
       console.log(`   Topic: ${topic}`);
