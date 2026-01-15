@@ -1,0 +1,110 @@
+# Combined Docker Compose - Kafka + PostgreSQL + Brevy Payment Agent
+# This configuration is intended for development purpose, it's **your** responsibility to harden it for production
+#
+# Usage:
+#   Start all services: docker compose -f docker-compose-full.yml up -d
+#   Stop all services: docker compose -f docker-compose-full.yml down
+#   View logs: docker compose -f docker-compose-full.yml logs -f
+#
+# Prerequisites:
+#   - Set ANTHROPIC_API_KEY in .env file or environment
+#   - Set MCP_SERVER_URL in .env file or environment
+#   - Build the Brevy Agent image first (in Brevy Agent directory)
+
+name: brevy-payments
+
+services:
+  # Kafka Service - Message Broker
+  kafka:
+    image: apache/kafka-native:4.1.1
+    container_name: brevy-kafka
+    ports:
+      - 127.0.0.1:9092:9092
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://localhost:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      # Consumer group coordination settings (CRITICAL for consumer groups to work)
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_OFFSETS_TOPIC_NUM_PARTITIONS: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      # Auto-create topics including __consumer_offsets
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: true
+      # Log directory
+      KAFKA_LOG_DIRS: /tmp/kraft-combined-logs
+    networks:
+      - brevy-network
+    labels:
+      org.springframework.boot.ignore: true
+
+  # PostgreSQL Service - Database
+  postgresql:
+    image: postgres:18.1
+    container_name: brevy-postgresql
+    environment:
+      - POSTGRES_USER=brevy-payments
+      - POSTGRES_HOST_AUTH_METHOD=trust
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER}']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    ports:
+      - 127.0.0.1:5432:5432
+    networks:
+      - brevy-network
+    # Uncomment to persist database data
+    # volumes:
+    #   - postgresql-data:/var/lib/postgresql/data
+
+  # Payment Agent Service - AI-Powered Payment Resolution
+  payment-agent:
+    build:
+      context: ../../../Brevy Agent
+      dockerfile: Dockerfile
+    container_name: brevy-payment-agent
+    depends_on:
+      postgresql:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+    environment:
+      # Anthropic API Key (REQUIRED - set this in .env file)
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+
+      # MCP Server URL (set this in .env file)
+      MCP_SERVER_URL: ${MCP_SERVER_URL}
+
+      # Kafka Configuration (uses service name for internal networking)
+      PAYMENT_AGENT_KAFKA_BROKERS: ${PAYMENT_AGENT_KAFKA_BROKERS:-kafka:9092}
+      PAYMENT_AGENT_KAFKA_TOPIC: ${PAYMENT_AGENT_KAFKA_TOPIC:-payment-issues}
+      PAYMENT_AGENT_KAFKA_GROUP_ID: ${PAYMENT_AGENT_KAFKA_GROUP_ID:-payment-resolution-agent-group}
+
+      # Node environment
+      NODE_ENV: production
+    volumes:
+      # Mount policies.md so you can update it without rebuilding
+      - ../../../Brevy Agent/policies.md:/app/policies.md:ro
+    restart: unless-stopped
+    networks:
+      - brevy-network
+    logging:
+      driver: 'json-file'
+      options:
+        max-size: '10m'
+        max-file: '3'
+
+networks:
+  brevy-network:
+    driver: bridge
+
+# Uncomment to persist database data
+# volumes:
+#   postgresql-data:
+#     driver: local
