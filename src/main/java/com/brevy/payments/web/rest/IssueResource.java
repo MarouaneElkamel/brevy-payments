@@ -75,6 +75,16 @@ public class IssueResource {
             throw new BadRequestAlertException("A new issue cannot already have an ID", ENTITY_NAME, "idexists");
         }
         issueDTO = issueService.save(issueDTO);
+
+        // Publish issue creation event to Kafka for payment agent processing
+        try {
+            kafkaPublisher.publishIssueCreated(issueDTO.getId());
+            LOG.info("Published ISSUE_CREATED event to Kafka for issue ID: {}", issueDTO.getId());
+        } catch (Exception e) {
+            LOG.error("Failed to publish issue to Kafka, issue ID: {}", issueDTO.getId(), e);
+            // Continue - issue is saved, Kafka notification is best-effort
+        }
+
         return ResponseEntity.created(new URI("/api/issues/" + issueDTO.getId()))
             .headers(HeaderUtil.createEntityCreationAlert(applicationName, false, ENTITY_NAME, issueDTO.getId().toString()))
             .body(issueDTO);
