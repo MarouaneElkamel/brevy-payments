@@ -1,0 +1,46 @@
+# Payment Resolution Agent - Docker Compose
+# Connects to existing Kafka on host machine (localhost:9092)
+# Start with: docker-compose up
+# Stop with: docker-compose down
+
+version: '3.8'
+
+services:
+  payment-agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: brevy-payment-agent
+    environment:
+      # Anthropic API Key (REQUIRED - set this in .env file)
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      
+      # MCP Server URL (set this in .env file)
+      MCP_SERVER_URL: ${MCP_SERVER_URL}
+      
+      # Kafka Configuration (connects to host machine's Kafka)
+      # host.docker.internal allows Docker to access services on the host
+      PAYMENT_AGENT_KAFKA_BROKERS: ${PAYMENT_AGENT_KAFKA_BROKERS:-host.docker.internal:9092}
+      PAYMENT_AGENT_KAFKA_TOPIC: ${PAYMENT_AGENT_KAFKA_TOPIC:-payment-issues}
+      PAYMENT_AGENT_KAFKA_GROUP_ID: ${PAYMENT_AGENT_KAFKA_GROUP_ID:-payment-resolution-agent-group}
+      
+      # Node environment
+      NODE_ENV: production
+    extra_hosts:
+      # Allow container to reach host machine services
+      - "host.docker.internal:host-gateway"
+    volumes:
+      # Mount policies.md so you can update it without rebuilding
+      - ./policies.md:/app/policies.md:ro
+    restart: unless-stopped
+    networks:
+      - payment-agent-network
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  payment-agent-network:
+    driver: bridge
