@@ -11,7 +11,7 @@ import { useAppDispatch, useAppSelector } from 'app/config/store';
 import { overridePaginationStateWithQueryParams } from 'app/shared/util/entity-utils';
 import { ASC, DESC, ITEMS_PER_PAGE, SORT } from 'app/shared/util/pagination.constants';
 
-import { getEntities } from './issue.reducer';
+import { getEntities, publishToKafka } from './issue.reducer';
 
 export const Issue = () => {
   const dispatch = useAppDispatch();
@@ -80,6 +80,10 @@ export const Issue = () => {
 
   const handleSyncList = () => {
     sortEntities();
+  };
+
+  const handlePublishToKafka = (id: number) => () => {
+    dispatch(publishToKafka(id));
   };
 
   const getSortIconByFieldName = (fieldName: string) => {
@@ -170,7 +174,7 @@ export const Issue = () => {
                 <th className="hand" onClick={sort('aiConfidence')}>
                   Ai Confidence <FontAwesomeIcon icon={getSortIconByFieldName('aiConfidence')} />
                 </th>
-                <th className="hand" onClick={sort('aiReasoning')}>
+                <th className="hand" onClick={sort('aiReasoning')} style={{ minWidth: '400px', maxWidth: '600px' }}>
                   Ai Reasoning <FontAwesomeIcon icon={getSortIconByFieldName('aiReasoning')} />
                 </th>
                 <th className="hand" onClick={sort('createdAt')}>
@@ -218,7 +222,9 @@ export const Issue = () => {
                   <td>{issue.installmentsPaid}</td>
                   <td>{issue.aiRecommendation}</td>
                   <td>{issue.aiConfidence}</td>
-                  <td>{issue.aiReasoning}</td>
+                  <td style={{ minWidth: '400px', maxWidth: '600px', whiteSpace: 'normal', wordWrap: 'break-word' }}>
+                    {issue.aiReasoning}
+                  </td>
                   <td>{issue.createdAt ? <TextFormat type="date" value={issue.createdAt} format={APP_DATE_FORMAT} /> : null}</td>
                   <td>{issue.updatedAt ? <TextFormat type="date" value={issue.updatedAt} format={APP_DATE_FORMAT} /> : null}</td>
                   <td>{issue.decision ? <Link to={`/decision/${issue.decision.id}`}>{issue.decision.id}</Link> : ''}</td>
@@ -237,6 +243,9 @@ export const Issue = () => {
                         data-cy="entityEditButton"
                       >
                         <FontAwesomeIcon icon="pencil-alt" /> <span className="d-none d-md-inline">Edit</span>
+                      </Button>
+                      <Button onClick={handlePublishToKafka(issue.id)} color="success" size="sm" data-cy="entityPublishButton">
+                        <FontAwesomeIcon icon="paper-plane" /> <span className="d-none d-md-inline">Send to AI</span>
                       </Button>
                       <Button
                         onClick={() =>

@@ -3,6 +3,7 @@ package com.brevy.payments.web.rest;
 import com.brevy.payments.repository.IssueRepository;
 import com.brevy.payments.service.IssueQueryService;
 import com.brevy.payments.service.IssueService;
+import com.brevy.payments.service.PaymentIssueKafkaPublisher;
 import com.brevy.payments.service.criteria.IssueCriteria;
 import com.brevy.payments.service.dto.IssueDTO;
 import com.brevy.payments.web.rest.errors.BadRequestAlertException;
@@ -46,10 +47,18 @@ public class IssueResource {
 
     private final IssueQueryService issueQueryService;
 
-    public IssueResource(IssueService issueService, IssueRepository issueRepository, IssueQueryService issueQueryService) {
+    private final PaymentIssueKafkaPublisher kafkaPublisher;
+
+    public IssueResource(
+        IssueService issueService,
+        IssueRepository issueRepository,
+        IssueQueryService issueQueryService,
+        PaymentIssueKafkaPublisher kafkaPublisher
+    ) {
         this.issueService = issueService;
         this.issueRepository = issueRepository;
         this.issueQueryService = issueQueryService;
+        this.kafkaPublisher = kafkaPublisher;
     }
 
     /**
@@ -196,6 +205,27 @@ public class IssueResource {
         issueService.delete(id);
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, false, ENTITY_NAME, id.toString()))
+            .build();
+    }
+
+    /**
+     * {@code POST  /issues/:id/publish-to-kafka} : Publish an issue to Kafka for AI agent processing.
+     *
+     * @param id the id of the issue to publish to Kafka.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)}.
+     */
+    @PostMapping("/{id}/publish-to-kafka")
+    public ResponseEntity<Void> publishToKafka(@PathVariable("id") Long id) {
+        LOG.debug("REST request to publish Issue to Kafka : {}", id);
+
+        if (!issueRepository.existsById(id)) {
+            throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
+        }
+
+        kafkaPublisher.publishIssueCreated(id);
+
+        return ResponseEntity.ok()
+            .headers(HeaderUtil.createAlert(applicationName, "Issue published to Kafka for AI agent processing", id.toString()))
             .build();
     }
 }

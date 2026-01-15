@@ -113,7 +113,8 @@ spring:
           content-type: text/plain
           group: brevy-payments
         kafkaProducer-out-0:
-          content-type: text/plain
+          destination: payment-issues
+          content-type: application/json
           group: brevy-payments
   docker:
     compose:

@@ -78,6 +78,16 @@ export const deleteEntity = createAsyncThunk(
   { serializeError: serializeAxiosError },
 );
 
+export const publishToKafka = createAsyncThunk(
+  'issue/publish_to_kafka',
+  async (id: string | number, thunkAPI) => {
+    const requestUrl = `${apiUrl}/${id}/publish-to-kafka`;
+    const result = await axios.post(requestUrl);
+    return result;
+  },
+  { serializeError: serializeAxiosError },
+);
+
 // slice
 
 export const IssueSlice = createEntitySlice({
@@ -118,6 +128,12 @@ export const IssueSlice = createEntitySlice({
       .addMatcher(isPending(createEntity, updateEntity, partialUpdateEntity, deleteEntity), state => {
         state.errorMessage = null;
         state.updateSuccess = false;
+        state.updating = true;
+      })
+      .addMatcher(isFulfilled(publishToKafka), state => {
+        state.updating = false;
+      })
+      .addMatcher(isPending(publishToKafka), state => {
         state.updating = true;
       });
   },

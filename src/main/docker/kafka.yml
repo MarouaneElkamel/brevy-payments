@@ -16,5 +16,14 @@ services:
       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
       KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      # Consumer group coordination settings (CRITICAL for consumer groups to work)
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_OFFSETS_TOPIC_NUM_PARTITIONS: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      # Auto-create topics including __consumer_offsets
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: true
+      # Log directory
+      KAFKA_LOG_DIRS: /tmp/kraft-combined-logs
     labels:
       org.springframework.boot.ignore: true
