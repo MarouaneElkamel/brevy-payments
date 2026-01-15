@@ -20,6 +20,7 @@ import {
 import { BrevyMCPClient } from './mcp-client';
 import { PolicyAnalyzer } from './policy-analyzer';
 import { ConfidenceScorer } from './confidence-scorer';
+import { LearningPersistence } from './learning-persistence';
 
 export class PaymentResolutionAgent {
   private mcpClient: BrevyMCPClient;
@@ -29,11 +30,12 @@ export class PaymentResolutionAgent {
 
   constructor(
     private config: AgentConfig = DEFAULT_CONFIG,
+    learningPersistence?: LearningPersistence,
     apiKey?: string
   ) {
     this.mcpClient = new BrevyMCPClient(apiKey);
     this.policyAnalyzer = new PolicyAnalyzer(config);
-    this.confidenceScorer = new ConfidenceScorer(config);
+    this.confidenceScorer = new ConfidenceScorer(config, learningPersistence);
     this.anthropic = new Anthropic({
       apiKey: apiKey || process.env.ANTHROPIC_API_KEY,
     });
@@ -66,10 +68,14 @@ export class PaymentResolutionAgent {
       console.log(`Policy action: ${policyResult.action}`);
       console.log(`Policy reasoning: ${policyResult.reasoning}`);
 
-      // Step 3: Calculate confidence
+      // Step 3: Calculate confidence (with learned adjustments)
       console.log('\n[Step 3] Calculating confidence...');
       const confidenceFactors = this.confidenceScorer.generateConfidenceFactors(context);
-      const confidence = this.confidenceScorer.calculateConfidence(context, confidenceFactors);
+      const confidence = this.confidenceScorer.calculateConfidence(
+        context,
+        confidenceFactors,
+        policyResult.recommendation // Pass action for learning-based adjustments
+      );
       
       console.log(`\nConfidence Score: ${(confidence * 100).toFixed(1)}%`);
       console.log('\nConfidence Breakdown:');

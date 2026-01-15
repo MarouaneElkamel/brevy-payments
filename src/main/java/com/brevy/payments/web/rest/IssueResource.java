@@ -1,10 +1,13 @@
 package com.brevy.payments.web.rest;
 
+import com.brevy.payments.domain.Decision;
 import com.brevy.payments.repository.IssueRepository;
+import com.brevy.payments.service.HumanReviewService;
 import com.brevy.payments.service.IssueQueryService;
 import com.brevy.payments.service.IssueService;
 import com.brevy.payments.service.PaymentIssueKafkaPublisher;
 import com.brevy.payments.service.criteria.IssueCriteria;
+import com.brevy.payments.service.dto.HumanReviewDecisionDTO;
 import com.brevy.payments.service.dto.IssueDTO;
 import com.brevy.payments.web.rest.errors.BadRequestAlertException;
 import jakarta.validation.Valid;
@@ -49,16 +52,20 @@ public class IssueResource {
 
     private final PaymentIssueKafkaPublisher kafkaPublisher;
 
+    private final HumanReviewService humanReviewService;
+
     public IssueResource(
         IssueService issueService,
         IssueRepository issueRepository,
         IssueQueryService issueQueryService,
-        PaymentIssueKafkaPublisher kafkaPublisher
+        PaymentIssueKafkaPublisher kafkaPublisher,
+        HumanReviewService humanReviewService
     ) {
         this.issueService = issueService;
         this.issueRepository = issueRepository;
         this.issueQueryService = issueQueryService;
         this.kafkaPublisher = kafkaPublisher;
+        this.humanReviewService = humanReviewService;
     }
 
     /**
@@ -237,5 +244,23 @@ public class IssueResource {
         return ResponseEntity.ok()
             .headers(HeaderUtil.createAlert(applicationName, "Issue published to Kafka for AI agent processing", id.toString()))
             .build();
+    }
+
+    /**
+     * {@code POST  /issues/:id/review} : Submit a human review decision for an issue.
+     *
+     * @param id the id of the issue being reviewed.
+     * @param reviewDecision the human review decision.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the decision in the body.
+     */
+    @PostMapping("/{id}/review")
+    public ResponseEntity<Decision> submitReview(@PathVariable("id") Long id, @Valid @RequestBody HumanReviewDecisionDTO reviewDecision) {
+        LOG.debug("REST request to submit review for Issue : {}, decision: {}", id, reviewDecision);
+
+        Decision decision = humanReviewService.submitReview(id, reviewDecision);
+
+        return ResponseEntity.ok()
+            .headers(HeaderUtil.createAlert(applicationName, "Human review submitted successfully", id.toString()))
+            .body(decision);
     }
 }

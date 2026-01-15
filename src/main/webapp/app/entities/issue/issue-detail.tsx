@@ -131,6 +131,16 @@ export const IssueDetail = () => {
         <Button tag={Link} to={`/issue/${issueEntity.id}/edit`} replace color="primary">
           <FontAwesomeIcon icon="pencil-alt" /> <span className="d-none d-md-inline">Edit</span>
         </Button>
+        {issueEntity.status === 'HUMAN_REVIEW_REQUIRED' &&
+          (!issueEntity.decision || (issueEntity.decision && !issueEntity.decision.isHumanOverride)) && (
+            <>
+              &nbsp;
+              <Button tag={Link} to={`/issue/${issueEntity.id}/review`} replace color="success" data-cy="entityReviewButton">
+                <FontAwesomeIcon icon="clipboard-check" />
+                <span className="d-none d-md-inline">{issueEntity.decision ? 'Override AI Decision' : 'Submit Review'}</span>
+              </Button>
+            </>
+          )}
       </Col>
     </Row>
   );

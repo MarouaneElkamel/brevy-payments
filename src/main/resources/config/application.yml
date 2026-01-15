@@ -116,6 +116,10 @@ spring:
           destination: payment-issues
           content-type: application/json
           group: brevy-payments
+        reviewFeedback-out-0:
+          destination: review-feedback
+          content-type: application/json
+          group: brevy-payments
   docker:
     compose:
       enabled: true

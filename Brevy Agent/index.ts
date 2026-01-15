@@ -7,6 +7,8 @@
 import 'dotenv/config';
 import { PaymentResolutionAgent } from './payment-agent';
 import { startPaymentIssueConsumer, PaymentIssueConsumer } from './kafka-consumer';
+import { startReviewFeedbackConsumer, ReviewFeedbackConsumer } from './review-feedback-consumer';
+import { LearningPersistence } from './learning-persistence';
 import { DEFAULT_CONFIG } from './types';
 
 /**
@@ -27,32 +29,56 @@ async function processSingleIssue(issueId: number): Promise<void> {
  * Start the Kafka consumer (daemon mode)
  */
 async function startDaemonMode(): Promise<void> {
-  console.log('Payment Resolution Agent - Daemon Mode');
+  console.log('Payment Resolution Agent - Daemon Mode with Learning');
   console.log('='.repeat(80));
   console.log('Configuration:');
   console.log(`  Auto-execute threshold: ≥${DEFAULT_CONFIG.autoExecuteThreshold * 100}%`);
   console.log(`  Flag for review threshold: ≥${DEFAULT_CONFIG.flagForReviewThreshold * 100}%`);
   console.log(`  Human decision threshold: <${DEFAULT_CONFIG.humanDecisionThreshold * 100}%`);
+  console.log(`  Learning: ENABLED (persistent across restarts)`);
   console.log('='.repeat(80) + '\n');
 
   const kafkaBrokers = process.env.PAYMENT_AGENT_KAFKA_BROKERS?.split(',') || ['localhost:9092'];
   const topic = process.env.PAYMENT_AGENT_KAFKA_TOPIC || 'payment-issues';
   const groupId = process.env.PAYMENT_AGENT_KAFKA_GROUP_ID || 'payment-resolution-agent-group';
 
-  const consumer = await startPaymentIssueConsumer(kafkaBrokers, topic, groupId);
+  // Create shared learning persistence layer
+  const learningPersistence = new LearningPersistence();
+
+  // Start review feedback consumer for learning (this will initialize persistence)
+  const feedbackConsumer = await startReviewFeedbackConsumer(kafkaBrokers, learningPersistence);
+
+  // Create agent with learning-aware confidence scoring
+  const agent = new PaymentResolutionAgent(DEFAULT_CONFIG, feedbackConsumer.getPersistence());
+
+  // Start payment issue consumer
+  const consumer = await startPaymentIssueConsumer(kafkaBrokers, topic, groupId, agent);
+
+  // Periodically print learning metrics
+  const metricsInterval = setInterval(() => {
+    if (feedbackConsumer.getMetrics().totalReviews > 0) {
+      feedbackConsumer.printMetricsSummary();
+    }
+  }, 60000); // Every minute
 
   // Handle graceful shutdown
-  process.on('SIGINT', async () => {
-    console.log('\n\n📋 Received SIGINT, shutting down gracefully...');
+  const shutdown = async () => {
+    console.log('\n\n📋 Shutting down gracefully...');
+    clearInterval(metricsInterval);
     await consumer.stop();
+    await feedbackConsumer.stop();
+    
+    // Print final metrics
+    if (feedbackConsumer.getMetrics().totalReviews > 0) {
+      console.log('\n📊 Final Learning Metrics:');
+      feedbackConsumer.printMetricsSummary();
+    }
+    
     process.exit(0);
-  });
+  };
 
-  process.on('SIGTERM', async () => {
-    console.log('\n\n📋 Received SIGTERM, shutting down gracefully...');
-    await consumer.stop();
-    process.exit(0);
-  });
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
 
   // Keep process alive
   await new Promise(() => {});
@@ -131,4 +157,6 @@ export {
   PaymentResolutionAgent,
   startPaymentIssueConsumer,
   PaymentIssueConsumer,
+  startReviewFeedbackConsumer,
+  ReviewFeedbackConsumer,
 };

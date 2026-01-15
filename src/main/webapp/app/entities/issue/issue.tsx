@@ -247,6 +247,13 @@ export const Issue = () => {
                       <Button onClick={handlePublishToKafka(issue.id)} color="success" size="sm" data-cy="entityPublishButton">
                         <FontAwesomeIcon icon="paper-plane" /> <span className="d-none d-md-inline">Send to AI</span>
                       </Button>
+                      {issue.status === 'HUMAN_REVIEW_REQUIRED' &&
+                        (!issue.decision || (issue.decision && !issue.decision.isHumanOverride)) && (
+                          <Button tag={Link} to={`/issue/${issue.id}/review`} color="warning" size="sm" data-cy="entityReviewButton">
+                            <FontAwesomeIcon icon="clipboard-check" />
+                            <span className="d-none d-md-inline">{issue.decision ? 'Override' : 'Review'}</span>
+                          </Button>
+                        )}
                       <Button
                         onClick={() =>
                           (window.location.href = `/issue/${issue.id}/delete?page=${paginationState.activePage}&sort=${paginationState.sort},${paginationState.order}`)

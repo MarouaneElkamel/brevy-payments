@@ -16,15 +16,23 @@ import {
   AgentConfig,
   DEFAULT_CONFIG,
 } from './types';
+import { LearningPersistence } from './learning-persistence';
 
 export class ConfidenceScorer {
-  constructor(private config: AgentConfig = DEFAULT_CONFIG) {}
+  constructor(
+    private config: AgentConfig = DEFAULT_CONFIG,
+    private learningPersistence?: LearningPersistence
+  ) {}
 
   /**
    * Calculate overall confidence score (0-1)
-   * Uses weighted average of all factors
+   * Uses weighted average of all factors + learned adjustments
    */
-  calculateConfidence(context: IssueContext, factors: ConfidenceFactors): number {
+  calculateConfidence(
+    context: IssueContext,
+    factors: ConfidenceFactors,
+    recommendedAction?: string
+  ): number {
     const weights = {
       policyMatch: 0.30,        // Most important: clear policy guidance
       dataCompleteness: 0.20,   // Need good data to decide
@@ -40,7 +48,7 @@ export class ConfidenceScorer {
     // Complexity is inverted (low complexity = high confidence contribution)
     const complexityContribution = 1 - factors.complexityScore;
 
-    const weightedScore =
+    const baseScore =
       factors.policyMatch * weights.policyMatch +
       factors.dataCompleteness * weights.dataCompleteness +
       riskContribution * weights.riskLevel +
@@ -48,7 +56,19 @@ export class ConfidenceScorer {
       complexityContribution * weights.complexityScore +
       factors.precedentStrength * weights.precedentStrength;
 
-    return Math.max(0, Math.min(1, weightedScore));
+    // Apply learned adjustments if available
+    let learningAdjustment = 0;
+    if (this.learningPersistence && recommendedAction) {
+      learningAdjustment = this.learningPersistence.getConfidenceAdjustment(
+        context.issue.issueType,
+        recommendedAction,
+        context.issue.amount
+      );
+    }
+
+    const adjustedScore = baseScore + learningAdjustment;
+
+    return Math.max(0, Math.min(1, adjustedScore));
   }
 
   /**

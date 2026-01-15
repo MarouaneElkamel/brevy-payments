@@ -412,11 +412,14 @@ export class PaymentIssueConsumer {
 export async function startPaymentIssueConsumer(
   kafkaBrokers: string[] = ['localhost:9092'],
   topic: string = 'payment-issues',
-  groupId: string = 'payment-resolution-agent-group'
+  groupId: string = 'payment-resolution-agent-group',
+  agent?: PaymentResolutionAgent
 ): Promise<PaymentIssueConsumer> {
   
-  // Create agent
-  const agent = new PaymentResolutionAgent();
+  // Create agent if not provided
+  if (!agent) {
+    agent = new PaymentResolutionAgent();
+  }
 
   // Create consumer
   const consumer = new PaymentIssueConsumer(
