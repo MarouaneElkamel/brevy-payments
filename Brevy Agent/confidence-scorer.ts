@@ -62,7 +62,7 @@ export class ConfidenceScorer {
       learningAdjustment = this.learningPersistence.getConfidenceAdjustment(
         context.issue.issueType,
         recommendedAction,
-        context.issue.amount
+        context.transaction?.amount
       );
     }
 

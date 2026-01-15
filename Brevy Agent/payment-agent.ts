@@ -104,42 +104,62 @@ export class PaymentResolutionAgent {
         recommendation.reasoning
       );
 
-      // Step 5: Route based on confidence
+      // Step 5: Route based on AI recommendation and confidence
       console.log('\n[Step 5] Routing decision...');
-      const route = this.routeDecision(confidence);
-      console.log(`Route: ${route}`);
-
+      
       let executed = false;
+      let route: 'AUTO_EXECUTE' | 'FLAG_FOR_REVIEW' | 'HUMAN_DECISION';
 
-      if (route === 'AUTO_EXECUTE') {
-        // Execute immediately
-        console.log('\n[Execution] Auto-executing decision...');
-        await this.executeDecision(issueId, recommendation, false);
-        executed = true;
-        console.log('✓ Decision executed successfully');
-
-      } else if (route === 'FLAG_FOR_REVIEW') {
-        // Execute but flag for async review
-        console.log('\n[Execution] Executing with human review flag...');
-        await this.executeDecision(issueId, recommendation, false);
-        await this.mcpClient.updateIssueStatus(
-          issueId,
-          'HUMAN_REVIEW_REQUIRED',
-          'Executed with confidence below 90%. Flagged for async human review.'
-        );
-        executed = true;
-        console.log('✓ Decision executed and flagged for review');
-
-      } else {
-        // Queue for human decision
+      // Check if AI explicitly recommends human review
+      if (policyResult.recommendation === 'HUMAN_REVIEW') {
+        console.log('⚠️  AI explicitly recommends HUMAN_REVIEW - routing to human regardless of confidence');
+        route = 'HUMAN_DECISION';
+        
+        // Queue for human decision without executing
         console.log('\n[Queue] Queueing for human decision...');
         await this.mcpClient.updateIssueStatus(
           issueId,
           'HUMAN_REVIEW_REQUIRED',
-          'Confidence below 70%. Human decision required before execution.'
+          `AI recommends human review (confidence: ${(confidence * 100).toFixed(1)}%). ${policyResult.reasoning}`
         );
         executed = false;
         console.log('✓ Queued for human review');
+        
+      } else {
+        // Route based on confidence for other recommendations
+        route = this.routeDecision(confidence);
+        console.log(`Route: ${route} (based on ${(confidence * 100).toFixed(1)}% confidence)`);
+
+        if (route === 'AUTO_EXECUTE') {
+          // Execute immediately
+          console.log('\n[Execution] Auto-executing decision...');
+          await this.executeDecision(issueId, recommendation, false);
+          executed = true;
+          console.log('✓ Decision executed successfully');
+
+        } else if (route === 'FLAG_FOR_REVIEW') {
+          // Execute but flag for async review
+          console.log('\n[Execution] Executing with human review flag...');
+          await this.executeDecision(issueId, recommendation, false);
+          await this.mcpClient.updateIssueStatus(
+            issueId,
+            'HUMAN_REVIEW_REQUIRED',
+            'Executed with confidence below 90%. Flagged for async human review.'
+          );
+          executed = true;
+          console.log('✓ Decision executed and flagged for review');
+
+        } else {
+          // Queue for human decision
+          console.log('\n[Queue] Queueing for human decision...');
+          await this.mcpClient.updateIssueStatus(
+            issueId,
+            'HUMAN_REVIEW_REQUIRED',
+            'Confidence below 70%. Human decision required before execution.'
+          );
+          executed = false;
+          console.log('✓ Queued for human review');
+        }
       }
 
       console.log(`\n${'='.repeat(80)}`);

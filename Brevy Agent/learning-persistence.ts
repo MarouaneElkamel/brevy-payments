@@ -83,7 +83,7 @@ export class LearningPersistence {
     try {
       const stateData = await fs.readFile(this.stateFile, 'utf-8');
       this.state = JSON.parse(stateData, this.reviver);
-      console.log(`✓ Loaded existing learning state (${this.state.totalReviews} reviews)`);
+      console.log(`✓ Loaded existing learning state (${this.state?.totalReviews || 0} reviews)`);
     } catch (error) {
       console.log('✓ Creating new learning state');
       this.state = this.createInitialState();
