@@ -16,7 +16,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.cloud.stream.function.StreamBridge;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,20 +32,20 @@ public class HumanReviewService {
     private final IssueRepository issueRepository;
     private final DecisionRepository decisionRepository;
     private final StatusHistoryRepository statusHistoryRepository;
-    private final StreamBridge streamBridge;
+    private final ResilientKafkaProducer resilientKafkaProducer;
     private final ObjectMapper objectMapper;
 
     public HumanReviewService(
         IssueRepository issueRepository,
         DecisionRepository decisionRepository,
         StatusHistoryRepository statusHistoryRepository,
-        StreamBridge streamBridge,
+        ResilientKafkaProducer resilientKafkaProducer,
         ObjectMapper objectMapper
     ) {
         this.issueRepository = issueRepository;
         this.decisionRepository = decisionRepository;
         this.statusHistoryRepository = statusHistoryRepository;
-        this.streamBridge = streamBridge;
+        this.resilientKafkaProducer = resilientKafkaProducer;
         this.objectMapper = objectMapper;
     }
 
@@ -154,6 +153,7 @@ public class HumanReviewService {
 
     /**
      * Publish review feedback to Kafka for the AI agent to learn from.
+     * Uses exponential backoff retry for resilient delivery.
      *
      * @param issue the issue that was reviewed
      * @param reviewDecision the human's decision
@@ -178,14 +178,16 @@ public class HumanReviewService {
             feedback.setReviewedAt(decision.getDecidedAt());
 
             String feedbackJson = objectMapper.writeValueAsString(feedback);
-            streamBridge.send(REVIEW_FEEDBACK_BINDING, feedbackJson);
 
-            LOG.info("Published review feedback to Kafka for issue ID: {}", issue.getId());
+            LOG.debug("Publishing review feedback to Kafka for issue ID: {}", issue.getId());
+
+            // Use resilient producer with exponential backoff (best-effort)
+            resilientKafkaProducer.sendWithRetryBestEffort(REVIEW_FEEDBACK_BINDING, feedbackJson, issue.getId());
         } catch (JsonProcessingException e) {
             LOG.error("Failed to serialize review feedback for issue ID: {}", issue.getId(), e);
             // Don't fail the request - feedback publishing is best-effort
         } catch (Exception e) {
-            LOG.error("Failed to publish review feedback to Kafka for issue ID: {}", issue.getId(), e);
+            LOG.error("Failed to prepare review feedback for issue ID: {}", issue.getId(), e);
             // Don't fail the request - feedback publishing is best-effort
         }
     }
